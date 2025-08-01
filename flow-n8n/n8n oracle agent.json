@@ -1,0 +1,1036 @@
+{
+  "name": "My workflow 3 only oracle",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "Você é um assistente de saúde e analisa resultado de exames e procedimentos. Seja sucinto. Procure **SEMPRE** as informações na base de conhecimento."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        128
+      ],
+      "id": "c1df77f9-5631-4476-ae6e-48a5dcea58ab",
+      "name": "AI Agent",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        -176
+      ],
+      "id": "23ed5b49-aa49-470f-909a-a4a65f90e164",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 25,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        -96
+      ],
+      "id": "361c4247-1007-48b0-9528-bcd5b2a86894",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "tableName": "={{ $json.chatid }}"
+      },
+      "type": "n8n-nodes-oracle-cloud.vectorStoreOracleInsert",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -352
+      ],
+      "id": "5c7732e7-f487-4883-8924-d01e3a438579",
+      "name": "Oracle Database Insert Vector",
+      "alwaysOutputData": true,
+      "credentials": {
+        "oracleDatabaseApi": {
+          "id": "aVtN1Y1Mbgyis9vp",
+          "name": "Oracle Database account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolName": "search_knowledge_base",
+        "toolDescription": "Use this tool to search the knowledge base and return more context to answer the questions. Always use it",
+        "tableName": "={{ $json.chatid }}",
+        "distanceStrategy": "EUCLIDEAN_DISTANCE"
+      },
+      "type": "n8n-nodes-oracle-cloud.vectorStoreOracleTool",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        304
+      ],
+      "id": "84abe8c5-e144-4b73-9f1c-261b8a03f8f2",
+      "name": "Oracle Database Vector Search",
+      "credentials": {
+        "oracleDatabaseApi": {
+          "id": "aVtN1Y1Mbgyis9vp",
+          "name": "Oracle Database account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "compartmentId": "ocid1.compartment.oc1..aaaaaaaarmhhjfn6mm6ilm4lmsvlou4kbouuld47uc5dorbegu7w2mdjfr5a",
+        "model": "=xai.grok-3-fast",
+        "options": {}
+      },
+      "type": "n8n-nodes-oracle-cloud.lmChatOciGenerativeAi",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        336
+      ],
+      "id": "e2801607-7ea4-46b0-9c7f-52b391f84c66",
+      "name": "OCI Generative AI Chat Model",
+      "credentials": {
+        "ociApi": {
+          "id": "R9HTdrZ5LMOxAfZY",
+          "name": "Oracle Cloud Infrastructure account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "compartmentId": "ocid1.compartment.oc1..aaaaaaaarmhhjfn6mm6ilm4lmsvlou4kbouuld47uc5dorbegu7w2mdjfr5a",
+        "model": "=cohere.embed-multilingual-v3.0"
+      },
+      "type": "n8n-nodes-oracle-cloud.embeddingsOciGenerativeAi",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        -176
+      ],
+      "id": "8bce27a1-f1c8-4ab6-aafb-d165b8250ca5",
+      "name": "Embeddings OCI Generative AI",
+      "credentials": {
+        "ociApi": {
+          "id": "R9HTdrZ5LMOxAfZY",
+          "name": "Oracle Cloud Infrastructure account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3364f868-77b9-4a6b-aad3-3d4d8bf17afb",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        -320
+      ],
+      "id": "04dc181a-09b2-4b98-a092-982674e14ca3",
+      "name": "Webhook",
+      "webhookId": "3364f868-77b9-4a6b-aad3-3d4d8bf17afb"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b261534f-a6a9-4e91-9ac1-15d6091b417b",
+              "name": "session",
+              "value": "={{ $json.body.session }}",
+              "type": "string"
+            },
+            {
+              "id": "f030d35d-bb35-44b9-b0e8-166e20033a86",
+              "name": "chatid",
+              "value": "={{ $json.body.payload.from }}",
+              "type": "string"
+            },
+            {
+              "id": "bdc8c4d3-cf66-4b57-b871-750d281c8f80",
+              "name": "pushname",
+              "value": "={{ $json.body.payload._data.Info.PushName }}",
+              "type": "string"
+            },
+            {
+              "id": "f3c9f7eb-45a5-45aa-82c5-30e4c96c62b6",
+              "name": "payloadid",
+              "value": "={{ $json.body.payload.id }}",
+              "type": "string"
+            },
+            {
+              "id": "d74358cc-abe7-4756-8e79-fcef68932dfe",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            },
+            {
+              "id": "cc092d86-709b-444a-9e93-45a4b413540f",
+              "name": "message",
+              "value": "={{ $json.body.payload.body }}",
+              "type": "string"
+            },
+            {
+              "id": "f3e4c0fb-1b85-41d5-94b7-1520666d6916",
+              "name": "fromme",
+              "value": "={{ $json.body.payload.fromMe }}",
+              "type": "string"
+            },
+            {
+              "id": "43b8380c-19c3-4a9f-8c65-8183e2e516fb",
+              "name": "pdf",
+              "value": "={{ $json.body.payload.media.mimetype }}",
+              "type": "string"
+            },
+            {
+              "id": "43b6f1aa-6edd-4b0e-9e9b-526d35fdd308",
+              "name": "media",
+              "value": "={{ $json.body.payload.mediaUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "f7b781fe-2208-4833-bdbd-cf11d6dde462",
+              "name": "sessionId",
+              "value": "={{ $json.body.payload.from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -784,
+        -320
+      ],
+      "id": "71b7a36c-8aaa-4098-8148-5e517c13cd8a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c4c6eb41-9385-4cd5-a88c-a1999136268b",
+                    "leftValue": "={{ $json.pdf }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "42db19fa-6281-4b1c-8984-b5297099bcf2",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "=message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "mensagem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -576,
+        -320
+      ],
+      "id": "85b00b3e-f416-4b9c-bd2f-4162771f17e6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Seen",
+        "session": "={{ $('Edit Fields').item.json.session }}",
+        "chatId": "={{ $('Edit Fields').item.json.chatid }}",
+        "messageId": "={{ $('Edit Fields').item.json.payloadid }}",
+        "participant": "",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        384,
+        144
+      ],
+      "id": "720c93d4-e60c-46a7-9dca-b262dbe8cc3d",
+      "name": "Send Seen",
+      "credentials": {
+        "wahaApi": {
+          "id": "fY1Ij3usdskpmGfQ",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('Edit Fields').item.json.session }}",
+        "chatId": "={{ $('Edit Fields').item.json.chatid }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        576,
+        144
+      ],
+      "id": "53a4ab38-fdc1-47ad-9659-64ec3bae4366",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "fY1Ij3usdskpmGfQ",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.media }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -224,
+        -352
+      ],
+      "id": "22c4ea8a-550d-4b8e-b01e-5f848ad4afaa",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Seen",
+        "session": "={{ $('Edit Fields').item.json.session }}",
+        "chatId": "={{ $('Edit Fields').item.json.chatid }}",
+        "messageId": "={{ $('Edit Fields').item.json.payloadid }}",
+        "participant": "",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        384,
+        -160
+      ],
+      "id": "9ae6cc0f-0e51-4a23-a9e6-d9439876701c",
+      "name": "Send Seen1",
+      "credentials": {
+        "wahaApi": {
+          "id": "fY1Ij3usdskpmGfQ",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('Edit Fields').item.json.session }}",
+        "chatId": "={{ $('Edit Fields').item.json.chatid }}",
+        "text": "=O documento já está na base de conhecimento! Agora faça uma pergunta....",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        576,
+        -160
+      ],
+      "id": "9bed41d5-558f-4b81-ab4e-22db70dfadb6",
+      "name": "Send a text message1",
+      "executeOnce": true,
+      "credentials": {
+        "wahaApi": {
+          "id": "fY1Ij3usdskpmGfQ",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "compartmentId": "ocid1.compartment.oc1..aaaaaaaarmhhjfn6mm6ilm4lmsvlou4kbouuld47uc5dorbegu7w2mdjfr5a",
+        "model": "=cohere.embed-multilingual-v3.0"
+      },
+      "type": "n8n-nodes-oracle-cloud.embeddingsOciGenerativeAi",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        448
+      ],
+      "id": "3a118732-3311-4f17-a4fa-17f332c5afe0",
+      "name": "Embeddings OCI Generative AI1",
+      "credentials": {
+        "ociApi": {
+          "id": "R9HTdrZ5LMOxAfZY",
+          "name": "Oracle Cloud Infrastructure account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Seen",
+        "session": "={{ $('Edit Fields').item.json.session }}",
+        "chatId": "={{ $('Edit Fields').item.json.chatid }}",
+        "messageId": "={{ $('Edit Fields').item.json.payloadid }}",
+        "participant": "",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        384,
+        -16
+      ],
+      "id": "9ba7e32c-7634-416a-b633-e78dc8061f85",
+      "name": "Send Seen2",
+      "credentials": {
+        "wahaApi": {
+          "id": "fY1Ij3usdskpmGfQ",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('Edit Fields').item.json.session }}",
+        "chatId": "={{ $('Edit Fields').item.json.chatid }}",
+        "text": "Um momentinho...",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        576,
+        -16
+      ],
+      "id": "8bb8e62a-1f98-48b6-b36f-e8c33e329f7d",
+      "name": "Send a text message2",
+      "credentials": {
+        "wahaApi": {
+          "id": "fY1Ij3usdskpmGfQ",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "6464d855-0c71-4d07-82ee-4babb3b4f89f",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -992,
+        -96
+      ],
+      "id": "3125af51-166e-4f81-b4ea-09ca62264998",
+      "name": "Webhook1",
+      "webhookId": "6464d855-0c71-4d07-82ee-4babb3b4f89f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bf6ac2af-e389-45c7-b811-983f6900b971",
+              "name": "alexaResponse",
+              "value": "={{ $json.query.texto }}",
+              "type": "string"
+            },
+            {
+              "id": "695ee490-1b9e-47ca-ad80-df4a7dcb2d38",
+              "name": "message",
+              "value": "={{ $json.query.texto }}",
+              "type": "string"
+            },
+            {
+              "id": "3ea4f0ec-e6b2-476a-bc74-8f7873740ef5",
+              "name": "sessionId",
+              "value": "=number@c.us",
+              "type": "string"
+            },
+            {
+              "id": "ceaa363f-31c7-44df-b907-7ed63c147522",
+              "name": "chatid",
+              "value": "number@c.us",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -784,
+        -96
+      ],
+      "id": "d67e5dbb-32fc-4750-8799-97eff8f0d9d0",
+      "name": "Edit"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "Você é um assistente de saúde e analisa resultado de exames e procedimentos. Seja sucinto. Procure **SEMPRE** as informações na base de conhecimento. Responda de forma simples com pouquíssimas palavras, em apenas uma frase."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        128
+      ],
+      "id": "75a3682d-7334-4e38-b29d-ddc8847d747f",
+      "name": "AI Agent1",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "toolName": "search_knowledge_base",
+        "toolDescription": "Use this tool to search the knowledge base and return more context to answer the questions. Always use it",
+        "tableName": "={{ $json.chatid }}",
+        "distanceStrategy": "EUCLIDEAN_DISTANCE"
+      },
+      "type": "n8n-nodes-oracle-cloud.vectorStoreOracleTool",
+      "typeVersion": 1.3,
+      "position": [
+        -656,
+        320
+      ],
+      "id": "5ab5cc1c-ea42-4611-a438-49d4967a6a30",
+      "name": "Oracle Database Vector Search1",
+      "credentials": {
+        "oracleDatabaseApi": {
+          "id": "aVtN1Y1Mbgyis9vp",
+          "name": "Oracle Database account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "compartmentId": "ocid1.compartment.oc1..aaaaaaaarmhhjfn6mm6ilm4lmsvlou4kbouuld47uc5dorbegu7w2mdjfr5a",
+        "model": "=xai.grok-3-fast",
+        "options": {}
+      },
+      "type": "n8n-nodes-oracle-cloud.lmChatOciGenerativeAi",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        336
+      ],
+      "id": "da208506-bada-4be1-bb9a-a959f3ae7425",
+      "name": "OCI Generative AI Chat Model1",
+      "credentials": {
+        "ociApi": {
+          "id": "R9HTdrZ5LMOxAfZY",
+          "name": "Oracle Cloud Infrastructure account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "compartmentId": "ocid1.compartment.oc1..aaaaaaaarmhhjfn6mm6ilm4lmsvlou4kbouuld47uc5dorbegu7w2mdjfr5a",
+        "model": "=cohere.embed-multilingual-v3.0"
+      },
+      "type": "n8n-nodes-oracle-cloud.embeddingsOciGenerativeAi",
+      "typeVersion": 1.2,
+      "position": [
+        -576,
+        448
+      ],
+      "id": "ccc1d351-0bd6-4cf1-958b-5a218b9d65ac",
+      "name": "Embeddings OCI Generative AI2",
+      "credentials": {
+        "ociApi": {
+          "id": "R9HTdrZ5LMOxAfZY",
+          "name": "Oracle Cloud Infrastructure account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f28a99a-12d2-46b7-a1ae-b7e70fc340e7",
+              "name": "alexaResponse",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -592,
+        128
+      ],
+      "id": "5ca9f2fb-807c-4ac3-931f-48e94e6539ef",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Output do Whatsapp via WAHA",
+        "height": 608,
+        "width": 416
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        352,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "ef3b73ee-55f5-4309-8914-465c59c54fb0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Processo de inserção do Exame no 23ai (Vector)",
+        "height": 464,
+        "width": 656,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "f433c52b-f837-4e19-9ead-944e7d469c68",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Pesquisa do documento via Oracle 23ai (RAG)",
+        "height": 512,
+        "width": 656,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "13cbaea2-fa9e-4a84-84fc-ef163336729f",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## BONUS: Integração com Alexa",
+        "height": 720,
+        "width": 656,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1024,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "1cf44553-cef1-47ba-bc28-9d3a62d7b12c",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Webhook para input no Whastapp via WAHA",
+        "height": 256,
+        "width": 656
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1024,
+        -416
+      ],
+      "typeVersion": 1,
+      "id": "0866d659-9a62-4b68-8346-e01d654d17b4",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        -816,
+        336
+      ],
+      "id": "8dcb40ac-fd70-422c-9978-4e5a020de4c5",
+      "name": "OCI Cache",
+      "credentials": {
+        "redis": {
+          "id": "eiB73BlsuBkJfFc3",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        336
+      ],
+      "id": "23543cbd-6c70-4909-b969-2398c93c3f4b",
+      "name": "OCI Cache1",
+      "credentials": {
+        "redis": {
+          "id": "eiB73BlsuBkJfFc3",
+          "name": "Redis account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Oracle Database Insert Vector",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Oracle Database Vector Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OCI Generative AI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OCI Generative AI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Oracle Database Insert Vector",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Seen2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Seen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Seen": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Oracle Database Insert Vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Oracle Database Insert Vector": {
+      "main": [
+        [
+          {
+            "node": "Send Seen1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Seen1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OCI Generative AI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Oracle Database Vector Search",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Seen2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Edit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Oracle Database Vector Search1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OCI Generative AI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OCI Generative AI2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Oracle Database Vector Search1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OCI Cache": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OCI Cache1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d8d65443-03d0-4fa8-9c77-296112b6bdbd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6a54eda0e65de90127fff52acb11add59ce190edfe6c0787830d5a378674b28b"
+  },
+  "id": "YeIaWkMiqJVwzXbg",
+  "tags": []
+}

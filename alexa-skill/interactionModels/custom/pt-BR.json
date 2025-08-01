@@ -1,0 +1,99 @@
+{
+  "interactionModel": {
+    "dialog": {
+      "intents": [
+        {
+          "slots": [
+            {
+              "name": "exame",
+              "elicitationRequired": true,
+              "type": "AMAZON.SearchQuery",
+              "confirmationRequired": false,
+              "prompts": {
+                "elicitation": "Elicit.Slot.1"
+              }
+            }
+          ],
+          "name": "ConsultarExameIntent",
+          "delegationStrategy": "ALWAYS",
+          "confirmationRequired": false,
+          "prompts": {}
+        }
+      ],
+      "delegationStrategy": "SKILL_RESPONSE"
+    },
+    "languageModel": {
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": [
+            "pare",
+            "cancelar"
+          ]
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": [
+            "não",
+            "não obrigado"
+          ]
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "samples": [
+            "sim",
+            "sim por favor"
+          ]
+        },
+        {
+          "slots": [
+            {
+              "name": "exame",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "name": "ConsultarExameIntent",
+          "samples": [
+            "consultar um exame",
+            "quero ver um exame",
+            "verificar meus resultados",
+            "quero saber sobre um exame",
+            "quero o resultado do meu {exame}",
+            "qual foi meu último {exame}",
+            "verificar {exame}",
+            "meu {exame}"
+          ]
+        }
+      ],
+      "types": [],
+      "invocationName": "assistente de saude"
+    },
+    "prompts": [
+      {
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "Claro. Qual exame você gostaria de consultar?"
+          },
+          {
+            "type": "PlainText",
+            "value": "Sem problemas. Por favor, me diga o nome do exame."
+          }
+        ],
+        "id": "Elicit.Slot.1"
+      }
+    ]
+  }
+}

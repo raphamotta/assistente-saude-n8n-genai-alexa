@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    hostname: n8n
+    ports:
+      - 5678:5678
+    environment:
+      - N8N_SECURE_COOKIE1=false
+      - TZ=America/São_Paulo
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+    volumes:
+      - ./data/n8n:/home/node/.n8n
+    networks:
+      - assistente-net
+
+  waha:
+    image: devlikeapro/waha:arm
+    container_name: waha
+    restart: unless-stopped
+    hostname: waha
+    environment:
+      - WHATSAPP_API_HOSTNAME=waha
+      - WHATSAPP_DEFAULT_ENGINE=GOWS
+      - WHATSAPP_HOOK_URL=${WAHA_WEBHOOK_URL}
+    volumes:
+      - ./data/waha/sessions:/app/.sessions
+      - ./data/waha/media:/app/.media
+    networks:
+      - assistente-net
+
+  oracle23ai:
+    image: container-registry.oracle.com/database/free:latest
+    container_name: 23ai
+    restart: unless-stopped
+    hostname: 23ai
+    environment:
+      - ORACLE_PWD=${ORACLE_PWD}
+      - PARALLEL_MAX_SERVERS=4
+    networks:
+      - assistente-net
+
+networks:
+  assistente-net:
+    driver: bridge
